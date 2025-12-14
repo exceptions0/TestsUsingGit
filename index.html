@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <title>Git-Based Testing Course Guide – Exceptions JS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Minimal reset -->
+  <style>
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8fafc;
+      --bg-tertiary: #e5e7eb;
+      --text-primary: #0f172a;
+      --text-secondary: #6b7280;
+      --accent-blue: #2563eb;
+      --accent-blue-soft: rgba(37,99,235,0.08);
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --border-subtle: #e5e7eb;
+      --shadow-sm: 0 1px 2px rgba(15,23,42,0.06);
+      --shadow-md: 0 4px 8px rgba(15,23,42,0.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --code-bg: #0b1120;
+      --code-border: #1f2937;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #020617;
+      --bg-secondary: #020617;
+      --bg-tertiary: #020617;
+      --text-primary: #e5e7eb;
+      --text-secondary: #9ca3af;
+      --accent-blue: #60a5fa;
+      --accent-blue-soft: rgba(96,165,250,0.14);
+      --accent-green: #34d399;
+      --accent-amber: #fbbf24;
+      --border-subtle: #1f2937;
+      --shadow-sm: 0 1px 2px rgba(15,23,42,0.8);
+      --shadow-md: 0 4px 8px rgba(15,23,42,0.9);
+      --code-bg: #020617;
+      --code-border: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      background: radial-gradient(circle at top left, #e0f2fe 0, #f9fafb 40%, #eff6ff 100%);
+      color: var(--text-primary);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body[data-theme="dark"] {
+      background: radial-gradient(circle at top left, #020617 0, #020617 40%, #020617 100%);
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 270px;
+      padding: 1.75rem 1.25rem 1.75rem 1.75rem;
+      position: sticky;
+      top: 0;
+      align-self: flex-start;
+    }
+
+    .sidebar-card {
+      background: rgba(255,255,255,0.92);
+      border-radius: 24px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(148,163,184,0.2);
+      padding: 1.5rem 1.25rem 1.75rem;
+      backdrop-filter: blur(18px);
+    }
+
+    [data-theme="dark"] .sidebar-card {
+      background: rgba(15,23,42,0.96);
+      border-color: rgba(30,64,175,0.7);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 16px;
+      background: conic-gradient(from 160deg, #2563eb, #22c55e, #eab308, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow: 0 10px 25px rgba(37,99,235,0.35);
+    }
+
+    .brand-meta h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-meta p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .theme-toggle {
+      margin-bottom: 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .toggle-pill {
+      position: relative;
+      width: 52px;
+      height: 26px;
+      background: var(--bg-tertiary);
+      border-radius: 999px;
+      cursor: pointer;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-knob {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 2px 10px rgba(15,23,42,0.35);
+      transition: transform 0.2s ease;
+    }
+
+    [data-theme="dark"] .toggle-pill {
+      background: #020617;
+      justify-content: flex-end;
+    }
+
+    [data-theme="dark"] .toggle-knob {
+      transform: translateX(0);
+    }
+
+    .toc-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      margin-top: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .toc {
+      list-style: none;
+      margin-bottom: 1rem;
+    }
+
+    .toc li {
+      margin-bottom: 0.2rem;
+    }
+
+    .toc a {
+      text-decoration: none;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      padding: 0.32rem 0.3rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.16s ease;
+    }
+
+    .toc a::before {
+      content: "•";
+      font-size: 0.9rem;
+      color: var(--accent-blue);
+    }
+
+    .toc a:hover {
+      background: var(--accent-blue-soft);
+      color: var(--text-primary);
+      padding-left: 0.6rem;
+      padding-right: 0.6rem;
+    }
+
+    .toc a.active {
+      background: var(--accent-blue);
+      color: white;
+    }
+
+    .sidebar-footer {
+      margin-top: 1rem;
+      padding-top: 0.8rem;
+      border-top: 1px dashed rgba(148,163,184,0.5);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(37,99,235,0.08);
+      color: var(--accent-blue);
+      margin-bottom: 0.4rem;
+    }
+
+    /* Main */
+    .main {
+      flex: 1;
+      padding: 2.2rem 1.25rem 2.2rem 0.75rem;
+    }
+
+    .main-inner {
+      background: rgba(255,255,255,0.96);
+      border-radius: 28px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(148,163,184,0.25);
+      padding: 2.4rem 2.6rem 2.6rem;
+      backdrop-filter: blur(16px);
+      max-height: calc(100vh - 4.4rem);
+      overflow-y: auto;
+    }
+
+    [data-theme="dark"] .main-inner {
+      background: rgba(15,23,42,0.98);
+      border-color: rgba(30,64,175,0.7);
+    }
+
+    .hero {
+      margin-bottom: 2.2rem;
+      display: flex;
+      gap: 1.5rem;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .hero-left h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.3rem;
+    }
+
+    .hero-left h1 span {
+      background: linear-gradient(120deg, #2563eb, #22c55e, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-left p {
+      font-size: 0.98rem;
+      color: var(--text-secondary);
+      max-width: 34rem;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .hero-chip {
+      padding: 0.15rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      background: rgba(248,250,252,0.7);
+    }
+
+    [data-theme="dark"] .hero-chip {
+      background: rgba(15,23,42,0.9);
+      border-color: rgba(51,65,85,0.9);
+    }
+
+    .hero-right {
+      min-width: 210px;
+      max-width: 230px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      padding: 0.9rem 1rem;
+      background: var(--bg-secondary);
+      border-radius: 16px;
+      border: 1px dashed rgba(148,163,184,0.7);
+    }
+
+    .hero-right strong {
+      color: var(--accent-blue);
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 2.6rem;
+    }
+
+    section h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    section h2 span {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--accent-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    section > p {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.1rem;
+      max-width: 46rem;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 1.4rem 0 0.5rem;
+    }
+
+    h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin: 1.1rem 0 0.3rem;
+    }
+
+    ul, ol {
+      padding-left: 1.2rem;
+      margin-bottom: 0.7rem;
+      font-size: 0.93rem;
+    }
+
+    li + li {
+      margin-top: 0.22rem;
+    }
+
+    .pill-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.78rem;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.7);
+      margin-bottom: 0.4rem;
+    }
+
+    .pill-label.teacher {
+      border-color: rgba(37,99,235,0.7);
+      color: var(--accent-blue);
+    }
+
+    .pill-label.student {
+      border-color: rgba(34,197,94,0.7);
+      color: var(--accent-green);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg-secondary);
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      padding: 1.3rem 1.2rem 1.1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h3 {
+      margin-top: 0;
+    }
+
+    .checklist {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .checklist input[type="checkbox"] {
+      margin-top: 0.15rem;
+      width: 0.9rem;
+      height: 0.9rem;
+      accent-color: var(--accent-green);
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: #e5e7eb;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.82rem;
+      padding: 0.9rem 0.9rem;
+      border-radius: 12px;
+      border: 1px solid var(--code-border);
+      margin: 0.9rem 0;
+      overflow-x: auto;
+      position: relative;
+    }
+
+    code {
+      font-family: inherit;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.55rem;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      border: none;
+      background: rgba(15,23,42,0.9);
+      color: #e5e7eb;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    pre:hover .copy-btn {
+      opacity: 1;
+    }
+
+    .flow {
+      margin: 1.3rem 0;
+      padding: 1rem;
+      border-radius: 12px;
+      background: var(--bg-secondary);
+      border: 1px dashed rgba(148,163,184,0.7);
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .flow-step {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .flow-step span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+    }
+
+    .timeline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.8rem;
+      white-space: pre;
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      padding: 0.8rem 0.9rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.5rem 0 0.4rem;
+      font-size: 0.78rem;
+    }
+
+    .tag {
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.7);
+      color: var(--text-secondary);
+    }
+
+    .tag.teacher { border-color: rgba(37,99,235,0.7); color: var(--accent-blue);}
+    .tag.student { border-color: rgba(34,197,94,0.7); color: var(--accent-green);}
+    .tag.mixed { border-color: rgba(249,115,22,0.7); color: var(--accent-amber);}
+
+    .summary-box {
+      border-radius: 16px;
+      padding: 0.9rem 1rem;
+      border: 1px dashed rgba(148,163,184,0.7);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-top: 0.8rem;
+    }
+
+    .summary-box strong { color: var(--accent-blue);}
+
+    .section-footer {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.6rem;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        position: static;
+        padding: 1rem 1rem 0.75rem;
+        height: auto;
+      }
+      .sidebar-card {
+        flex-direction: row;
+      }
+      .main {
+        padding: 1rem;
+      }
+      .main-inner {
+        max-height: none;
+        padding: 1.5rem 1.25rem 2rem;
+      }
+      .hero {
+        flex-direction: column;
+      }
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Custom scrollbar */
+    .main-inner::-webkit-scrollbar {
+      width: 8px;
+    }
+    .main-inner::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .main-inner::-webkit-scrollbar-thumb {
+      background: rgba(148,163,184,0.6);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-card">
+      <div class="brand">
+        <div class="brand-logo">Ex</div>
+        <div class="brand-meta">
+          <h1>Git Testing Course</h1>
+          <p>For the Exceptions JS team</p>
+        </div>
+      </div>
+      <div class="theme-toggle">
+        <span>Theme</span>
+        <div class="toggle-pill" id="themeToggle">
+          <div class="toggle-knob"></div>
+        </div>
+      </div>
+      <div class="badge">Course Guide</div>
+      <div class="tagline">
+        How to run all your JavaScript tests using Git & GitHub, from both teacher and student perspectives.
+      </div>
+      <div style="margin-top:1rem;">
+        <div class="toc-title">Sections</div>
+        <ul class="toc" id="toc">
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#model">Course Model</a></li>
+          <li><a href="#setup">Initial Setup</a></li>
+          <li><a href="#teacher-flow">Teacher Workflow</a></li>
+          <li><a href="#student-flow">Student Workflow</a></li>
+          <li><a href="#lifecycle">Assignment Lifecycle</a></li>
+          <li><a href="#comparison">Compare & Review</a></li>
+          <li><a href="#commands">Commands Reference</a></li>
+          <li><a href="#troubleshooting">Troubleshooting</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-footer">
+        <strong>Tip:</strong> Use Ctrl+F / Find in page to quickly jump to any Git command or section keyword.
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="main-inner" id="mainInner">
+      <header class="hero">
+        <div class="hero-left">
+          <h1><span>Git-Based Testing Course</span></h1>
+          <p>
+            A complete, step-by-step guide to running all your JavaScript tests through Git & GitHub,
+            designed for your Exceptions CSE team. You’ll learn both the teacher workflow and the student
+            workflow in a way that feels like a real-world dev team.
+          </p>
+          <div class="hero-meta">
+            <div class="hero-chip">JS + Git Skills</div>
+            <div class="hero-chip">Mobile-data Friendly</div>
+            <div class="hero-chip">Real-world Workflow</div>
+          </div>
+        </div>
+        <div class="hero-right">
+          <strong>How to use this guide</strong>
+          <br /><br />
+          1. Read the overview.<br />
+          2. Set up Git & GitHub once.<br />
+          3. Follow the teacher or student flow step-by-step.<br />
+          4. Use the reference & troubleshooting when stuck.
+        </div>
+      </header>
+
+      <!-- 1. Overview -->
+      <section id="overview">
+        <h2><span>01</span> Overview: What This Course Teaches</h2>
+        <p>
+          This course shows you exactly how to run JavaScript tests using Git & GitHub for your Exceptions group.
+          The goal is to simulate a real development workflow while keeping things simple and mobile-data friendly.
+        </p>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>Teacher Perspective</h3>
+            <div class="tag-row">
+              <span class="tag teacher">Teacher</span>
+            </div>
+            <ul>
+              <li>Set up a central GitHub repository for the course.</li>
+              <li>Publish assignments (theory + JS coding) as folders in the repo.</li>
+              <li>Have students work in their own forks, offline most of the time.</li>
+              <li>Review their commits, run code locally, and curate example answers.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Student Perspective</h3>
+            <div class="tag-row">
+              <span class="tag student">Student</span>
+            </div>
+            <ul>
+              <li>Fork the main course repo once.</li>
+              <li>Pull new assignments with 1–2 commands.</li>
+              <li>Do all theory & code in your local clone, even on mobile data.</li>
+              <li>Push your answers when ready and share the link with the teacher.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <strong>Big picture:</strong> Every assignment is a tiny real project:
+          JS code + Git history + review. You’re learning version control
+          and JavaScript at the same time.
+        </div>
+      </section>
+
+      <!-- 2. Course Model -->
+      <section id="model">
+        <h2><span>02</span> Course Model: How Testing via Git Works</h2>
+        <p>
+          All tests are delivered and collected through Git. Instead of doing MCQs or
+          screenshots of code, you’ll work in an actual repository that tracks your changes.
+        </p>
+
+        <h3>Core Ideas</h3>
+        <ul>
+          <li><strong>One main repo</strong> that belongs to the teacher.</li>
+          <li><strong>Each student has a fork</strong> of that repo on their own GitHub account.</li>
+          <li><strong>Assignments are folders</strong> inside <code>assignments/</code> with questions and templates.</li>
+          <li><strong>Submissions are Git commits</strong> in the student’s fork, pushed to GitHub.</li>
+        </ul>
+
+        <div class="flow">
+          <div class="flow-step">
+            <span>1</span><div>Teacher updates <code>exceptions-js</code> with a new assignment.</div>
+          </div>
+          <div class="flow-step">
+            <span>2</span><div>Students pull changes from teacher’s repo into their fork.</div>
+          </div>
+          <div class="flow-step">
+            <span>3</span><div>Students answer theory & code in the assignment folder.</div>
+          </div>
+          <div class="flow-step">
+            <span>4</span><div>Students run their JS code locally using Node.</div>
+          </div>
+          <div class="flow-step">
+            <span>5</span><div>Students commit & push to their fork; teacher reviews.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Initial Setup -->
+      <section id="setup">
+        <h2><span>03</span> Initial Setup (One-Time Only)</h2>
+        <p>
+          You only do this once at the start of the course. After that, each assignment is just
+          a few Git commands plus normal JS coding.
+        </p>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="pill-label teacher">Teacher setup</div>
+            <h3>Teacher: Create Main Repo</h3>
+            <ol>
+              <li>Sign up or log in at <code>github.com</code>.</li>
+              <li>Create a new repo: <code>exceptions-js</code> (public).</li>
+              <li>On your computer, install Git from <code>git-scm.com</code>.</li>
+              <li>Clone the repo:
+                <pre><button class="copy-btn" data-copy="git clone https://github.com/&lt;your-username&gt;/exceptions-js.git
+cd exceptions-js">Copy</button><code>git clone https://github.com/&lt;your-username&gt;/exceptions-js.git
+cd exceptions-js</code></pre>
+              </li>
+              <li>Create base folders:
+                <pre><button class="copy-btn" data-copy="mkdir lessons assignments
+echo &quot;# Exceptions JS&quot; &gt; README.md
+mkdir assignments/a01-values-objects">Copy</button><code>mkdir lessons assignments
+echo "# Exceptions JS" > README.md
+mkdir assignments/a01-values-objects</code></pre>
+              </li>
+              <li>Commit & push:
+                <pre><button class="copy-btn" data-copy="git add .
+git commit -m &quot;Initial repo setup&quot;
+git push origin main">Copy</button><code>git add .
+git commit -m "Initial repo setup"
+git push origin main</code></pre>
+              </li>
+            </ol>
+          </div>
+
+          <div class="card">
+            <div class="pill-label student">Student setup</div>
+            <h3>Student: Fork & Clone Once</h3>
+            <ol>
+              <li>Create a GitHub account.</li>
+              <li>Open the teacher’s repo: <code>github.com/&lt;teacher&gt;/exceptions-js</code>.</li>
+              <li>Click <strong>Fork</strong> → create your own copy.</li>
+              <li>Install Git on your device.</li>
+              <li>Clone your fork:
+                <pre><button class="copy-btn" data-copy="git clone https://github.com/&lt;your-username&gt;/exceptions-js.git
+cd exceptions-js">Copy</button><code>git clone https://github.com/&lt;your-username&gt;/exceptions-js.git
+cd exceptions-js</code></pre>
+              </li>
+              <li>Add the teacher’s repo as <code>upstream</code>:
+                <pre><button class="copy-btn" data-copy="git remote add upstream https://github.com/&lt;teacher-username&gt;/exceptions-js.git
+git remote -v">Copy</button><code>git remote add upstream https://github.com/&lt;teacher-username&gt;/exceptions-js.git
+git remote -v</code></pre>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="summary-box">
+          Once this is done, nobody needs to re-clone again. You’ll just pull updates and push your changes.
+        </div>
+      </section>
+
+      <!-- 4. Teacher Workflow -->
+      <section id="teacher-flow">
+        <h2><span>04</span> Teacher Workflow: Designing & Running Tests</h2>
+        <p>
+          For each lesson, you’ll create an assignment with both theory and coding tasks.
+          The idea is to keep each assignment small but meaningful.
+        </p>
+
+        <h3>A. Create a New Assignment</h3>
+        <div class="tag-row">
+          <span class="tag teacher">Teacher</span>
+          <span class="tag mixed">JS + Git</span>
+        </div>
+        <ol>
+          <li>Pick a short name for the assignment, e.g., <code>a01-values-variables</code>.</li>
+          <li>Inside <code>assignments/</code>, create a folder:
+            <pre><button class="copy-btn" data-copy="mkdir assignments/a01-values-variables">Copy</button><code>mkdir assignments/a01-values-variables</code></pre>
+          </li>
+          <li>Create <code>questions.md</code> with theory + coding tasks (like you’ve already done).</li>
+          <li>Create <code>template.js</code> with empty or half-complete code.</li>
+          <li>Test the template quickly with Node.</li>
+          <li>Commit & push:
+            <pre><button class="copy-btn" data-copy="git add assignments/a01-values-variables
+git commit -m &quot;Add A01: Values &amp; Variables&quot;
+git push origin main">Copy</button><code>git add assignments/a01-values-variables
+git commit -m "Add A01: Values & Variables"
+git push origin main</code></pre>
+          </li>
+          <li>Announce in Discord: <em>“A01 is live. Pull from upstream and work in your forks.”</em></li>
+        </ol>
+
+        <h3>B. Review Submissions</h3>
+        <ol>
+          <li>For each student, open their fork on GitHub in the browser.</li>
+          <li>If you want to run code locally, clone once:
+            <pre><button class="copy-btn" data-copy="git clone https://github.com/&lt;student-username&gt;/exceptions-js.git alice-fork
+cd alice-fork
+git pull origin main">Copy</button><code>git clone https://github.com/&lt;student-username&gt;/exceptions-js.git alice-fork
+cd alice-fork
+git pull origin main</code></pre>
+          </li>
+          <li>Run their JS:
+            <pre><button class="copy-btn" data-copy="node assignments/a01-values-variables/answers.js">Copy</button><code>node assignments/a01-values-variables/answers.js</code></pre>
+          </li>
+          <li>Note any issues or good patterns.</li>
+          <li>Give feedback via Discord or GitHub comments.</li>
+        </ol>
+
+        <div class="summary-box">
+          Keep your assignment folders small and focused. It’s better to have frequent, small tests than
+          huge ones that nobody finishes.
+        </div>
+      </section>
+
+      <!-- 5. Student Workflow -->
+      <section id="student-flow">
+        <h2><span>05</span> Student Workflow: Doing Tests with Git</h2>
+        <p>
+          For each assignment, your life is basically: pull → answer → test → commit → push → tell teacher.
+        </p>
+
+        <h3>A. Start a New Assignment</h3>
+        <div class="tag-row">
+          <span class="tag student">Student</span>
+          <span class="tag mixed">JS + Git</span>
+        </div>
+        <ol>
+          <li>Make sure you’re inside your clone:
+            <pre><button class="copy-btn" data-copy="cd exceptions-js">Copy</button><code>cd exceptions-js</code></pre>
+          </li>
+          <li>Pull the latest changes from teacher:
+            <pre><button class="copy-btn" data-copy="git pull upstream main">Copy</button><code>git pull upstream main</code></pre>
+          </li>
+          <li>Look for the new assignment folder:
+            <pre><button class="copy-btn" data-copy="ls assignments">Copy</button><code>ls assignments</code></pre>
+          </li>
+          <li>Inside that folder, copy the template files:
+            <pre><button class="copy-btn" data-copy="cd assignments/a01-values-variables
+cp template.js answers.js
+cp questions.md answers-theory.md">Copy</button><code>cd assignments/a01-values-variables
+cp template.js answers.js
+cp questions.md answers-theory.md</code></pre>
+          </li>
+        </ol>
+
+        <h3>B. Answer Theory & Code</h3>
+        <ul>
+          <li>Open <code>answers-theory.md</code> in your editor and write your explanations.</li>
+          <li>Open <code>answers.js</code> and fill in the JS tasks.</li>
+          <li>Run your code:
+            <pre><button class="copy-btn" data-copy="node assignments/a01-values-variables/answers.js">Copy</button><code>node assignments/a01-values-variables/answers.js</code></pre>
+          </li>
+          <li>Fix any errors until the outputs make sense.</li>
+        </ul>
+
+        <h3>C. Commit & Push</h3>
+        <ol>
+          <li>Stage your changes:
+            <pre><button class="copy-btn" data-copy="git add assignments/a01-values-variables">Copy</button><code>git add assignments/a01-values-variables</code></pre>
+          </li>
+          <li>Commit:
+            <pre><button class="copy-btn" data-copy="git commit -m &quot;Complete A01: Values &amp; Variables&quot;">Copy</button><code>git commit -m "Complete A01: Values & Variables"</code></pre>
+          </li>
+          <li>Push to your fork:
+            <pre><button class="copy-btn" data-copy="git push origin main">Copy</button><code>git push origin main</code></pre>
+          </li>
+          <li>DM your teacher: <em>“A01 pushed: https://github.com/&lt;you&gt;/exceptions-js”</em></li>
+        </ol>
+
+        <div class="summary-box">
+          You never touch the teacher’s repo directly. You always work in your fork,
+          which is safe to experiment in.
+        </div>
+      </section>
+
+      <!-- 6. Assignment Lifecycle -->
+      <section id="lifecycle">
+        <h2><span>06</span> Full Assignment Lifecycle</h2>
+        <p>
+          Here’s how one assignment usually flows over a few days, from teaching to review.
+        </p>
+
+        <div class="timeline">
+Day 1 (Mon)
+├─ Teacher: explain JS concept
+├─ Teacher: create A01 folder
+└─ Teacher: git push origin main
+
+Day 1–3
+├─ Students: git pull upstream main
+├─ Students: work in answers.js and answers-theory.md
+├─ Students: run node answers.js
+└─ Students: git add, git commit, git push origin main
+
+Day 4
+├─ Teacher: check each fork
+├─ Teacher: run node answers.js for each
+└─ Teacher: note feedback & interesting examples
+
+Day 5
+├─ Teacher: post anonymized answers in Discord
+├─ Group: discuss which answers are clearer/correct
+└─ Teacher: share “model” solution
+        </div>
+      </section>
+
+      <!-- 7. Comparison & Review -->
+      <section id="comparison">
+        <h2><span>07</span> Compare & Review Without Extra Git Traffic</h2>
+        <p>
+          You don’t want everyone pulling each other’s repos. Instead, use curated examples and
+          shared snippets in Discord.
+        </p>
+
+        <h3>Teacher: Curated Review</h3>
+        <ol>
+          <li>Open 3–5 student forks on GitHub in your browser.</li>
+          <li>Copy interesting <code>answers.js</code> snippets.</li>
+          <li>Paste into a Discord channel or shared doc like:
+<pre><code>Answer A:
+let myName = "Alice";
+console.log(myName);
+
+Answer B:
+let myName = "Bob";
+console.log("My name is " + myName);
+
+Answer C:
+let myName = "Charlie";
+console.log(`My name is ${myName}`);
+</code></pre>
+          </li>
+          <li>Ask: “Which one is most idiomatic? Why?”</li>
+          <li>Then show your model answer and explain trade-offs.</li>
+        </ol>
+
+        <h3>Students: Learn from Each Other</h3>
+        <ul>
+          <li>Read all shared answers and notice differences in style.</li>
+          <li>Ask questions in Discord: “Why is template literal better here?”</li>
+          <li>Copy good patterns into your mental toolbox.</li>
+        </ul>
+      </section>
+
+      <!-- 8. Commands Reference -->
+      <section id="commands">
+        <h2><span>08</span> Quick Git Command Reference</h2>
+        <p>
+          These are the commands you’ll use 90% of the time in this course.
+        </p>
+
+        <h3>Teacher</h3>
+        <pre><button class="copy-btn" data-copy="# After editing or adding assignment files
+git add .
+git commit -m &quot;Add A02: Control Flow&quot;
+git push origin main">Copy</button><code># After editing or adding assignment files
+git add .
+git commit -m "Add A02: Control Flow"
+git push origin main</code></pre>
+
+        <h3>Student</h3>
+        <pre><button class="copy-btn" data-copy="# Get latest from teacher
+git pull upstream main
+
+# See what changed
+git status
+
+# Stage, commit, push your work
+git add assignments/a01-values-variables
+git commit -m &quot;Complete A01&quot;
+git push origin main">Copy</button><code># Get latest from teacher
+git pull upstream main
+
+# See what changed
+git status
+
+# Stage, commit, push your work
+git add assignments/a01-values-variables
+git commit -m "Complete A01"
+git push origin main</code></pre>
+      </section>
+
+      <!-- 9. Troubleshooting -->
+      <section id="troubleshooting">
+        <h2><span>09</span> Troubleshooting Common Problems</h2>
+        <p>
+          Git will confuse you sometimes. That’s normal. Here are quick fixes for the most likely issues.
+        </p>
+
+        <h3>“I cloned but I don’t see the assignment folder”</h3>
+        <ul>
+          <li>You probably didn’t pull from <code>upstream</code> yet.</li>
+        </ul>
+        <pre><button class="copy-btn" data-copy="git pull upstream main
+ls assignments">Copy</button><code>git pull upstream main
+ls assignments</code></pre>
+
+        <h3>“git push origin main” asks for username/password</h3>
+        <ul>
+          <li>Use a GitHub token instead of password, or set up GitHub Desktop.</li>
+        </ul>
+
+        <h3>Merge conflicts</h3>
+        <ul>
+          <li>Should be rare if you only edit your own answer files.</li>
+          <li>If it happens, talk to the teacher or:
+<pre><code>git status   # see which file has conflict
+# open it, keep your version, delete the conflict markers
+git add &lt;file&gt;
+git commit</code></pre>
+          </li>
+        </ul>
+
+        <div class="summary-box">
+          When in doubt: don’t panic. Ask “what changed compared to what?” and check <code>git status</code>.
+        </div>
+      </section>
+
+      <div class="section-footer">
+        This guide is designed to evolve with your team. As you all learn more JS and Git,
+        you can add more advanced patterns (branches, PR reviews, CI) on top of this foundation.
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Theme toggle
+  (function() {
+    const root = document.documentElement;
+    const body = document.body;
+    const toggle = document.getElementById('themeToggle');
+
+    function setTheme(theme) {
+      body.setAttribute('data-theme', theme);
+      root.setAttribute('data-theme', theme);
+      try {
+        localStorage.setItem('exceptions-theme', theme);
+      } catch (e) {}
+    }
+
+    const saved = (function() {
+      try {
+        return localStorage.getItem('exceptions-theme');
+      } catch (e) {
+        return null;
+      }
+    })();
+
+    if (saved === 'dark') setTheme('dark');
+    else setTheme('light');
+
+    toggle.addEventListener('click', function() {
+      const current = body.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      setTheme(current === 'dark' ? 'light' : 'dark');
+    });
+  })();
+
+  // TOC active state on scroll
+  (function() {
+    const links = Array.from(document.querySelectorAll('#toc a'));
+    const sections = links.map(link => {
+      const id = link.getAttribute('href').slice(1);
+      return document.getElementById(id);
+    });
+
+    function onScroll() {
+      const scrollY = document.getElementById('mainInner').scrollTop;
+      let activeIndex = 0;
+      sections.forEach((sec, idx) => {
+        if (sec && sec.offsetTop - 80 <= scrollY) {
+          activeIndex = idx;
+        }
+      });
+      links.forEach((link, idx) => {
+        link.classList.toggle('active', idx === activeIndex);
+      });
+    }
+
+    const container = document.getElementById('mainInner');
+    container.addEventListener('scroll', onScroll);
+    onScroll();
+  })();
+
+  // Copy buttons
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.copy-btn');
+    if (!btn) return;
+    const text = btn.getAttribute('data-copy') || btn.nextElementSibling?.innerText;
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => {
+      const original = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = original; }, 1200);
+    });
+  });
+</script>
+</body>
+</html>
